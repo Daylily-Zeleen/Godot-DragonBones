@@ -10,7 +10,7 @@
 
 - [ ] Read [build-systems.md](./build-systems.md) before touching `SConstruct`, `CMakeLists.txt`, or the sources glob.
 - [ ] Read [ci-and-release.md](./ci-and-release.md) before changing CI, versioning, or artifact naming.
-- [ ] Identified whether the change affects **all** targets or one platform — the matrix has 22 entries.
+- [ ] Identified whether the change affects **all** targets or one platform — the matrix has 24 entries.
 - [ ] For anything touching source globbing or linkage: plan a Web re-verification (see the duplicate-symbol rule below).
 
 ## Quality Check

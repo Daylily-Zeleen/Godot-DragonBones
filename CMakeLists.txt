@@ -85,6 +85,11 @@ endif()
 # Platform
 string(TOLOWER ${CMAKE_SYSTEM_PROCESSOR} ARCH)
 
+# Emscripten 下 CMAKE_SYSTEM_PROCESSOR 可能是宿主机架构，须先钉死。
+if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten" OR CMAKE_SYSTEM_NAME STREQUAL "WASI")
+	set(ARCH wasm32)
+endif()
+
 if(ARCH MATCHES ".?86\$")
 	set(ARCH x86_32)
 endif()
@@ -130,12 +135,8 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
 	if(NOT(ARCH MATCHES "universal|arm64|x86_64"))
 		message(SEND_ERROR "Unsupport architechture: ${ARCH}")
 	endif()
-elseif(CMAKE_SYSTEM_NAME STREQUAL "WASI")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "WASI" OR CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
 	set(PLATFORM web)
-
-	if(NOT(ARCH MATCHES "wams32"))
-		message(SEND_ERROR "Unsupport architechture: ${ARCH}")
-	endif()
 endif()
 
 # Target
@@ -320,6 +321,13 @@ if(ANDROID)
 
 	# Android does not have the bits at the end if you look at the main godot repo build
 	set(OUTPUT_NAME "${GDDB_LIB_BASENAME}.${PLATFORM}.${TARGET}")
+elseif(PLATFORM STREQUAL "web")
+	# emsdkHack 清空了 CMAKE_SHARED_LIBRARY_SUFFIX，故显式带 ".wasm"。
+	if(GODOTCPP_THREADS)
+		set(OUTPUT_NAME "${GDDB_LIB_BASENAME}.${PLATFORM}.${TARGET}.${ARCH}.threads.wasm")
+	else()
+		set(OUTPUT_NAME "${GDDB_LIB_BASENAME}.${PLATFORM}.${TARGET}.${ARCH}.nothreads.wasm")
+	endif()
 else()
 	set(OUTPUT_NAME "${GDDB_LIB_BASENAME}.${PLATFORM}.${TARGET}.${ARCH}")
 endif()

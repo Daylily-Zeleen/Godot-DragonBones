@@ -149,6 +149,13 @@ if env.editor_build:
         env.Append(CXXFLAGS=["/bigobj"])
 
 
+# godot-cpp 仅在 threads=no 时给 suffix 追加 ".nothreads"，web 的 threads 版需自行标注。
+if env["platform"] == "web" and env["threads"]:
+    lib_file_name = f'{lib_name}{env["suffix"]}.threads{env["SHLIBSUFFIX"]}'
+else:
+    lib_file_name = f'{lib_name}{env["suffix"]}{env["SHLIBSUFFIX"]}'
+
+
 if env["platform"] == "macos":
     library = env.SharedLibrary(
         f'{output_bin_folder}/{lib_name}.{env["platform"]}.{env["target"]}.framework/{lib_name}.{env["platform"]}.{env["target"]}',
@@ -167,16 +174,14 @@ elif env["platform"] == "ios":
         )
 else:
     library = env.SharedLibrary(
-        f'{output_bin_folder}/{lib_name}{env["suffix"]}{env["SHLIBSUFFIX"]}',
+        f'{output_bin_folder}/{lib_file_name}',
         source=sources,
     )
 
 
 platform = env["platform"]
 compile_target = env["target"]
-suffix = env["suffix"]
 ios_simulator = env["ios_simulator"]
-share_lib_suffix = env["SHLIBSUFFIX"]
 
 # 后处理实现由 SCons 与 CMake 共用（misc/post_build.py），避免同一套逻辑维护两份。
 POST_BUILD_SCRIPT = os.path.join(Dir("#").abspath, "misc", "post_build.py")
@@ -195,7 +200,7 @@ def _post_build_paths():
         sim = ".simulator" if ios_simulator else ""
         name = f"{lib_name}.{platform}.{compile_target}{sim}.a"
         return f"{output_bin_folder}/{name}", f"{output_bin_folder}/{name}"
-    name = f"{lib_name}{suffix}{share_lib_suffix}"
+    name = lib_file_name
     return f"{output_bin_folder}/{name}", f"{plugin_bin_folder}/{name}"
 
 
