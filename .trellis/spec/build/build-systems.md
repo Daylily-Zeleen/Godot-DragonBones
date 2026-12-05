@@ -164,7 +164,7 @@ add_sources_recursively("thirdparty/", sources, ["godot-cpp"])
 
 The recursive helper `add_sources_recursively` (`SConstruct:93-100`) walks `thirdparty/` and adds every `*.cpp`. `godot-cpp` must stay in its exclusion list. godot-cpp's sources are compiled by its own `env.GodotCPP()` builder and linked as `thirdparty/godot-cpp/bin/libgodot-cpp*.a`; globbing them again compiles the same translation units twice.
 
-> **Why this matters (real regression)**: when godot-cpp was moved into `thirdparty/` without updating the exclusion, 970 duplicate translation units were compiled. Every platform except **Web** still linked, because the linker only pulls archive members needed for undefined symbols. Web uses `--whole-archive`, so it failed with `wasm-ld: error: duplicate symbol: godot::GDExtensionBinding::initdata` — defined in both `thirdparty/godot-cpp/src/godot.o` and `.../libgodot-cpp.*.a`. The failure appeared only on 2 of 22 CI jobs.
+> **Why this matters (real regression)**: when godot-cpp was moved into `thirdparty/` without updating the exclusion, 970 duplicate translation units were compiled. Every platform except **Web** still linked, because the linker only pulls archive members needed for undefined symbols. Web uses `--whole-archive`, so it failed with `wasm-ld: error: duplicate symbol: godot::GDExtensionBinding::initdata` — defined in both `thirdparty/godot-cpp/src/godot.o` and `.../libgodot-cpp.*.a`. The failure appeared only on the Web CI jobs.
 
 Verify after any change to the glob:
 
@@ -201,15 +201,21 @@ except AttributeError:
 
 ### Output Naming
 
-Output goes to `./bin` (`SConstruct:85`), matching godot-cpp's `.{platform}.{target}.{arch}` suffix scheme:
+Output goes to `./bin` (`SConstruct:95`), matching godot-cpp's `.{platform}.{target}.{arch}` suffix scheme:
 
 | Platform | Artifact |
 |----------|----------|
-| macOS | `{lib_name}.{platform}.{target}.framework/...` (`SConstruct:136-140`) |
-| iOS | `{lib_name}.{platform}.{target}[.simulator].a` (`SConstruct:141-151`) |
-| others | `{lib_name}{suffix}{SHLIBSUFFIX}` (`SConstruct:153-156`) |
+| macOS | `{lib_name}.{platform}.{target}.framework/...` (`SConstruct:159-163`) |
+| iOS | `{lib_name}.{platform}.{target}[.simulator].a` (`SConstruct:164-177`) |
+| Web, threads=yes | `{lib_name}.web.{target}.wasm32.threads.wasm` (`SConstruct:152-154`) |
+| Web, threads=no | `{lib_name}.web.{target}.wasm32.nothreads.wasm` (godot-cpp's suffix) |
+| others | `{lib_name}{suffix}{SHLIBSUFFIX}` (`SConstruct:156`) |
 
-The suffix (`env["suffix"]`, including `.dev` for dev builds) comes from godot-cpp, not from this repo.
+The suffix (`env["suffix"]`, including `.dev` for dev builds) comes from godot-cpp, not from this repo. It already appends `.nothreads` when threading is off, so only the Web `threads=yes` case needs an extra `.threads` tag — without it, the threaded and non-threaded builds would collide in `bin/`.
+
+`godot_dragon_bones.gdextension` lists both Web variants under the mutually exclusive `threads` / `nothreads` feature tags (`core/os/os.cpp` exposes exactly one), so Godot picks the right ABI for the project's Thread Support setting.
+
+CMake mirrors the naming in `CMakeLists.txt:324-330`, keyed on `GODOTCPP_THREADS`; emscripten's shared-library suffix is cleared by godot-cpp's `emsdkHack.cmake`, so `.wasm` is appended explicitly.
 
 ### Post-Build Pipeline — shared script
 
@@ -217,8 +223,8 @@ Both build systems run the **same** post-build implementation: `misc/post_build.
 
 | System | Hook | Arguments |
 |--------|------|-----------|
-| SCons | `complete` pseudo-target → `on_complete` (`SConstruct:217-231`) | `subprocess.run([sys.executable, misc/post_build.py, ...], check=True)` |
-| CMake | `add_custom_command(... POST_BUILD)` (`CMakeLists.txt:362-376`) | `python3 misc/post_build.py --...` |
+| SCons | `complete` pseudo-target → `on_complete` (`SConstruct:207-220`) | `subprocess.run([sys.executable, misc/post_build.py, ...], check=True)` |
+| CMake | `add_custom_command(... POST_BUILD)` (`CMakeLists.txt:370-383`) | `python3 misc/post_build.py --...` |
 
 The script does four things:
 
@@ -233,7 +239,7 @@ Mode is per-platform: `--mode copy` (default) copies into the addon; `--mode mov
 
 > **Rule**: never implement post-processing inside `SConstruct` or `CMakeLists.txt`. Add it to `misc/post_build.py` so both systems stay identical. The two hooks only compute platform-specific paths.
 
-> **Gotcha**: `NoCache(sources)` disables SCons caching for extension sources (`SConstruct:234`). Combined with the currently-commented-out `actions/cache` step in CI, `SCONS_CACHE` / `SCONS_CACHE_LIMIT` are exported but effectively unused. Do not assume CI builds are incremental.
+> **Gotcha**: `NoCache(sources)` disables SCons caching for extension sources (`SConstruct:225`). Combined with the currently-commented-out `actions/cache` step in CI, `SCONS_CACHE` / `SCONS_CACHE_LIMIT` are exported but effectively unused. Do not assume CI builds are incremental.
 
 ## CMake
 

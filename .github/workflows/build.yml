@@ -270,20 +270,38 @@ jobs:
                       debug_symbols: no
                       platform: android
                       arch: x86_32
-                    - identifier: web-wasm32-debug
-                      name: 🌐 Web wasm32 Debug
+                    - identifier: web-wasm32-debug-threads
+                      name: 🌐 Web wasm32 Debug (threads)
                       runner: ubuntu-latest
                       target: template_debug
                       debug_symbols: yes
                       platform: web
                       arch: wasm32
-                    - identifier: web-wasm32-release
-                      name: 🌐 Web wasm32 Release
+                      threads: 'yes'
+                    - identifier: web-wasm32-release-threads
+                      name: 🌐 Web wasm32 Release (threads)
                       runner: ubuntu-latest
                       target: template_release
                       debug_symbols: no
                       platform: web
                       arch: wasm32
+                      threads: 'yes'
+                    - identifier: web-wasm32-debug-nothreads
+                      name: 🌐 Web wasm32 Debug (nothreads)
+                      runner: ubuntu-latest
+                      target: template_debug
+                      debug_symbols: yes
+                      platform: web
+                      arch: wasm32
+                      threads: 'no'
+                    - identifier: web-wasm32-release-nothreads
+                      name: 🌐 Web wasm32 Release (nothreads)
+                      runner: ubuntu-latest
+                      target: template_release
+                      debug_symbols: no
+                      platform: web
+                      arch: wasm32
+                      threads: 'no'
 
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
@@ -354,13 +372,22 @@ jobs:
             #   continue-on-error: true
 
             - name: (Other) Compile extension 
-              if: ${{ matrix.platform != 'ios' }}
+              if: ${{ matrix.platform != 'ios' && matrix.platform != 'web' }}
               shell: sh
               env:
                   SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
                   SCONS_CACHE_LIMIT: 7168
               run: |
                   scons target='${{ matrix.target }}' platform='${{ matrix.platform }}' arch='${{ matrix.arch }}' debug_symbols=${{ matrix.debug_symbols }}
+
+            - name: (Web) Compile extension
+              if: ${{ matrix.platform == 'web' }}
+              shell: sh
+              env:
+                  SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
+                  SCONS_CACHE_LIMIT: 7168
+              run: |
+                  scons target='${{ matrix.target }}' platform='web' arch='wasm32' threads='${{ matrix.threads }}' debug_symbols=${{ matrix.debug_symbols }}
 
             - name: (IOS) Compile extension
               if: ${{ matrix.platform == 'ios' }}
@@ -387,10 +414,10 @@ jobs:
               run: |
                   python ./misc/copy_dir.py ./demo/addons ./artifact/addons/
 
-            - name: Upload artifact ${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.arch }}
+            - name: Upload artifact ${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.arch }}${{ matrix.platform == 'web' && format('-{0}', matrix.threads == 'yes' && 'threads' || 'nothreads') || '' }}
               uses: actions/upload-artifact@v7
               with:
-                  name: ${{ github.event.repository.name }}-${{ github.sha }}-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.arch }}
+                  name: ${{ github.event.repository.name }}-${{ github.sha }}-${{ matrix.platform }}-${{ matrix.target }}-${{ matrix.arch }}${{ matrix.platform == 'web' && format('-{0}', matrix.threads == 'yes' && 'threads' || 'nothreads') || '' }}
                   path: |
                       ./artifact/
                   retention-days: 14

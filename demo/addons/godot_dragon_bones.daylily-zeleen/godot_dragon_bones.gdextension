@@ -46,8 +46,10 @@ android.debug.x86_32 = "bin/libgddragonbones.android.template_debug.x86_32.so"
 android.release.x86_32 = "bin/libgddragonbones.android.template_release.x86_32.so"
 ios.debug = "bin/libgddragonbones.ios.template_debug.xcframework"
 ios.release = "bin/libgddragonbones.ios.template_release.xcframework"
-web.debug.wasm32 = "bin/libgddragonbones.web.template_debug.wasm32.wasm"
-web.release.wasm32 = "bin/libgddragonbones.web.template_release.wasm32.wasm"
+web.debug.threads.wasm32 = "bin/libgddragonbones.web.template_debug.wasm32.threads.wasm"
+web.release.threads.wasm32 = "bin/libgddragonbones.web.template_release.wasm32.threads.wasm"
+web.debug.nothreads.wasm32 = "bin/libgddragonbones.web.template_debug.wasm32.nothreads.wasm"
+web.release.nothreads.wasm32 = "bin/libgddragonbones.web.template_release.wasm32.nothreads.wasm"
 
 
 [dependencies]

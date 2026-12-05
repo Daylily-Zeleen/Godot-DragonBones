@@ -81,7 +81,7 @@ Due to a limitation of the DragonBones C++ library itself, index offsets are 16 
 
 ## Export
 
-1. Web: "Extensions Support" is required; "Thread Support" is requred if you use the precompiled plugin.
+1. Web: "Extensions Support" is required.
 
 ## Contents
 
