@@ -568,7 +568,7 @@ void DragonBonesArmatureView::set_armature_settings(const Dictionary &p_settings
 		armature->set_settings(p_settings);
 	} else {
 #ifdef TOOLS_ENABLED
-		if (!data->is_imported()) {
+		if (data.is_valid() && !data->is_imported()) {
 			// 只对非导入工厂打印错误信息，导入工厂将在后续重新导入
 			WARN_PRINT_ED("armature is invalid, can't set armature settings.");
 		}
@@ -676,7 +676,9 @@ void DragonBonesArmatureView::_notification(int p_what) {
 void DragonBonesArmatureView::_draw() {
 	if (!is_armature_valid()) {
 #ifdef DEBUG_ENABLED
-		if (debug_draw.is_enabled()) debug_draw.clear();
+		if (debug_draw.is_enabled()) {
+			debug_draw.clear();
+		}
 #endif // DEBUG_ENABLED
 		return;
 	}
