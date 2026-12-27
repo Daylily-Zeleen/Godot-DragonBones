@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<class name="DragonBonesArmature" inherits="Object" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+<class name="DragonBonesArmature" inherits="Object" api_type="extension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
 	<brief_description>
-		TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+		A runtime DragonBones skeleton with animation states, bones, and display slots.
 	</brief_description>
 	<description>
-		TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+		Use [method DragonBonesArmatureView.get_armature] to access the root armature or [method DragonBonesSlot.get_child_armature] to access a nested armature. The view advances the hierarchy automatically by default.
+		The view releases its armature when it rebuilds the skeleton. Obtain a new reference after changing the data, armature name, or skin.
 	</description>
 	<tutorials>
 	</tutorials>
@@ -14,7 +15,7 @@
 			<param index="0" name="delta" type="float" />
 			<param index="1" name="recursively" type="bool" default="false" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Advances this armature by [param delta] seconds and flushes pending DragonBones events. Set [param recursively] to [code]true[/code] to advance the armatures displayed in its slots as well.
 			</description>
 		</method>
 		<method name="fade_in">
@@ -26,14 +27,7 @@
 			<param index="4" name="group" type="String" />
 			<param index="5" name="fade_out_mode" type="int" enum="DragonBonesArmature.AnimFadeOutMode" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
-			</description>
-		</method>
-		<method name="for_each_armature">
-			<return type="void" />
-			<param index="0" name="action" type="Callable" />
-			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Fades in [param animation_name] over [param time] seconds on [param layer] in [param group]. [param fade_out_mode] selects which existing states fade out. [param loop] uses the same play counts as [method play].
 			</description>
 		</method>
 		<method name="for_each_armature_recursively">
@@ -41,71 +35,78 @@
 			<param index="0" name="action" type="Callable" />
 			<param index="1" name="current_depth" type="int" default="0" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Calls [param action] with this armature and [param current_depth], then visits displayed descendants depth-first. The depth increases by one per level. Return [code]true[/code] from the callable to end the entire traversal.
+			</description>
+		</method>
+		<method name="for_each_child_armature">
+			<return type="void" />
+			<param index="0" name="action" type="Callable" />
+			<description>
+				Calls [param action] with each direct child armature currently displayed in a slot. Return [code]true[/code] from the callable to stop iterating.
 			</description>
 		</method>
 		<method name="get_animations">
 			<return type="PackedStringArray" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns the animation names defined for this armature, including animations that are not playing.
 			</description>
 		</method>
 		<method name="get_bone">
 			<return type="DragonBonesBone" />
-			<param index="0" name="bone_name" type="String" />
+			<param index="0" name="bone_name" type="StringName" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns the bone named [param bone_name], or [code]null[/code] if it does not exist.
 			</description>
 		</method>
 		<method name="get_bones">
 			<return type="Dictionary" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns a dictionary mapping bone names to [DragonBonesBone] objects.
 			</description>
 		</method>
-		<method name="get_ik_constraints" experimental="May be changed in future.">
+		<method name="get_ik_constraints">
 			<return type="Dictionary" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns a dictionary mapping inverse kinematics (IK) constraint names to the [Vector2] positions of their target bones in the skeleton data.
 			</description>
 		</method>
 		<method name="get_rect" qualifiers="const">
 			<return type="Rect2" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns the axis-aligned bounding rectangle stored in the armature data. It does not track the animated pose.
 			</description>
 		</method>
 		<method name="get_slot">
 			<return type="DragonBonesSlot" />
-			<param index="0" name="slot_name" type="String" />
+			<param index="0" name="slot_name" type="StringName" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns the slot named [param slot_name], or [code]null[/code] if it does not exist.
 			</description>
 		</method>
 		<method name="get_slots">
 			<return type="Dictionary" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns a dictionary mapping slot names to [DragonBonesSlot] objects.
 			</description>
 		</method>
 		<method name="has_animation" qualifiers="const">
 			<return type="bool" />
 			<param index="0" name="animation_name" type="String" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns [code]true[/code] if this armature defines [param animation_name].
 			</description>
 		</method>
 		<method name="has_slot" qualifiers="const">
 			<return type="bool" />
-			<param index="0" name="slot_name" type="String" />
+			<param index="0" name="slot_name" type="StringName" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns [code]true[/code] if this armature contains [param slot_name].
 			</description>
 		</method>
 		<method name="is_playing" qualifiers="const">
 			<return type="bool" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns [code]true[/code] if any animation state on this armature is playing.
 			</description>
 		</method>
 		<method name="play">
@@ -113,7 +114,7 @@
 			<param index="0" name="animation_name" type="String" />
 			<param index="1" name="loop_count" type="int" default="-1" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Plays [param animation_name] if it exists. Set [param loop_count] to [code]-1[/code] to use the exported play count, [code]0[/code] to loop indefinitely, or a positive number to play that many times.
 			</description>
 		</method>
 		<method name="play_from_progress">
@@ -122,7 +123,7 @@
 			<param index="1" name="progress" type="float" />
 			<param index="2" name="loop_count" type="int" default="-1" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Starts [param animation_name] at a fraction of its duration. For example, [code]0.5[/code] starts halfway through. The initial play uses [param loop_count], but the subsequent jump uses the exported play count.
 			</description>
 		</method>
 		<method name="play_from_time">
@@ -131,14 +132,14 @@
 			<param index="1" name="time" type="float" />
 			<param index="2" name="loop_count" type="int" default="-1" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Starts [param animation_name] at [param time] seconds from the beginning. The initial play uses [param loop_count], but the subsequent jump uses the exported play count.
 			</description>
 		</method>
 		<method name="reset">
 			<return type="void" />
 			<param index="0" name="recursively" type="bool" default="false" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Discards all animation states and clears the last animation name. Set [param recursively] to [code]true[/code] to reset child armatures as well.
 			</description>
 		</method>
 		<method name="seek_animation">
@@ -146,23 +147,23 @@
 			<param index="0" name="animation_name" type="String" />
 			<param index="1" name="progress" type="float" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Moves [param animation_name] to normalized [param progress] without changing whether its state is playing. If the animation exists but has no state, creates a stopped state. Values wrap every cycle, with nonzero whole numbers selecting the end of the cycle.
 			</description>
 		</method>
-		<method name="set_ik_constraint" experimental="May be changed in future.">
+		<method name="set_ik_constraint">
 			<return type="void" />
 			<param index="0" name="constraint_name" type="String" />
 			<param index="1" name="new_position" type="Vector2" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Sets the target bone position for [param constraint_name] to [param new_position] in the target’s local coordinates and updates the constraint. This modifies the target in the skeleton data, which other instances may share.
 			</description>
 		</method>
-		<method name="set_ik_constraint_bend_positive" experimental="May be changed in future.">
+		<method name="set_ik_constraint_bend_positive">
 			<return type="void" />
 			<param index="0" name="constraint_name" type="String" />
 			<param index="1" name="bend_positive" type="bool" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Selects which way the two-bone IK chain named by [param constraint_name] bends. Toggle [param bend_positive] to switch sides.
 			</description>
 		</method>
 		<method name="stop">
@@ -171,7 +172,7 @@
 			<param index="1" name="reset" type="bool" />
 			<param index="2" name="recursively" type="bool" default="false" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Stops [param animation_name], or all animations if the name is empty. If [param reset] is [code]true[/code], clears all animation states on the armature, including other layers. If [param recursively] is [code]true[/code], applies the same operation to child armatures.
 			</description>
 		</method>
 		<method name="stop_all_animations">
@@ -179,60 +180,60 @@
 			<param index="0" name="reset" type="bool" />
 			<param index="1" name="recursively" type="bool" default="false" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Stops all animation states. Set [param reset] to [code]true[/code] to discard them, or [code]false[/code] to keep their playback positions. Set [param recursively] to [code]true[/code] to include child armatures.
 			</description>
 		</method>
 		<method name="tell_animation" qualifiers="const">
 			<return type="float" />
 			<param index="0" name="animation_name" type="String" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Returns the current time of [param animation_name] divided by its duration, or [code]0.0[/code] if no state exists for that animation.
 			</description>
 		</method>
 	</methods>
 	<members>
 		<member name="animation_progress" type="float" setter="set_animation_progress" getter="get_animation_progress">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			The normalized playback position of [member current_animation]. Assigning a value calls [method seek_animation] for that animation.
 		</member>
 		<member name="current_animation" type="String" setter="set_current_animation" getter="get_current_animation">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			The most recently played animation. Assign a different name to play it using the view’s loop count, or an empty string to stop it. Use [method is_playing] to check whether playback is active.
 		</member>
 		<member name="flip_x" type="bool" setter="set_flip_x_" getter="is_flipped_x">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Mirrors the armature horizontally about its origin.
 		</member>
 		<member name="flip_y" type="bool" setter="set_flip_y_" getter="is_flipped_y">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Mirrors the armature vertically about its origin.
 		</member>
 		<member name="texture_override" type="Texture2D" setter="set_texture_override" getter="get_texture_override">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Replaces the texture used to draw this armature while keeping its mesh UVs. Use a texture with the same atlas layout. Set to [code]null[/code] to restore the original textures.
 		</member>
 	</members>
 	<signals>
 		<signal name="event_dispatched">
 			<param index="0" name="event_object" type="DragonBonesEventObject" />
 			<description>
-				TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+				Emitted at runtime when this armature dispatches a DragonBones event. The owning view then forwards the same [param event_object].
 			</description>
 		</signal>
 	</signals>
 	<constants>
 		<constant name="FADE_OUT_NONE" value="0" enum="AnimFadeOutMode">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Keeps all existing animation states.
 		</constant>
 		<constant name="FADE_OUT_SAME_LAYER" value="1" enum="AnimFadeOutMode">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Fades out states on the same layer as the new animation.
 		</constant>
 		<constant name="FADE_OUT_SAME_GROUP" value="2" enum="AnimFadeOutMode">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Fades out states in the same group as the new animation.
 		</constant>
 		<constant name="FADE_OUT_SAME_LAYER_AND_GROUP" value="3" enum="AnimFadeOutMode">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Fades out states that match both the layer and the group of the new animation.
 		</constant>
 		<constant name="FADE_OUT_ALL" value="4" enum="AnimFadeOutMode">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Fades out all existing animation states.
 		</constant>
 		<constant name="FADE_OUT_SINGLE" value="5" enum="AnimFadeOutMode">
-			TODO: There still not description, please consider to [url=https://github.com/Daylily-Zeleen/Godot-DragonBones]contribute[/url].
+			Reuses an existing state for the same animation if one exists. Otherwise starts a new state without fading out other animations.
 		</constant>
 	</constants>
 </class>
